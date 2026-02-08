@@ -22,6 +22,8 @@ logger.setLevel(logging.DEBUG)
 SENTINEL = object() # unique sentinel object for end of stream marker
 MIN_DURATION_REAL_SILENCE = 5
 
+incoming_audio = open("incoming_audio", "wb")
+
 async def get_all_from_queue(queue: asyncio.Queue) -> Union[object, Silence, np.ndarray, List[Any]]:
     items: List[Any] = []
 
@@ -604,6 +606,8 @@ class AudioProcessor:
             return
         pcm_array = self.convert_pcm_to_float(self.pcm_buffer[:aligned_chunk_size])
         self.pcm_buffer = self.pcm_buffer[aligned_chunk_size:]
+
+        incoming_audio.write(pcm_array.tobytes())
 
         num_samples = len(pcm_array)
         chunk_sample_start = self.total_pcm_samples
